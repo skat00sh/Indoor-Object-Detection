@@ -1,0 +1,30 @@
+[project]
+name = "indoor-object-detection"
+version = "0.1.0"
+description = "Fine-tuned YOLO11 and Faster R-CNN detectors for the TUT Indoor Object Detection dataset"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "pillow",
+    "matplotlib",
+    "pandas",
+    "tensorboard",
+    "tqdm",
+    "ultralytics==8.4.236",
+    "torchmetrics==1.9.0",
+    "pycocotools==2.0.11",
+    "huggingface_hub==1.33.0",
+]
+
+[dependency-groups]
+dev = ["google-colab-cli==0.8.1"]  # run training/eval on a Colab GPU: `uv run colab ...`
+
+[project.scripts]
+indoor-detect = "indoor_object_detection.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.28,<0.10.0"]
+build-backend = "uv_build"
