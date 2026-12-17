@@ -224,3 +224,6 @@ __marimo__/
 
 # Local planning notes
 .scratch/
+
+# Default data root (INDOOR_DATA_ROOT): dataset zip, extracted images, checkpoints
+data/

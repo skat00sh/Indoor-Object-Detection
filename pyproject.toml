@@ -22,9 +22,6 @@ dependencies = [
 [dependency-groups]
 dev = ["google-colab-cli==0.8.1"]  # run training/eval on a Colab GPU: `uv run colab ...`
 
-[project.scripts]
-indoor-detect = "indoor_object_detection.cli:main"
-
 [build-system]
 requires = ["uv_build>=0.9.28,<0.10.0"]
 build-backend = "uv_build"
