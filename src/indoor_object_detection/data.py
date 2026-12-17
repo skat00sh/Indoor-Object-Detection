@@ -11,8 +11,10 @@ import numpy as np
 import torch
 from huggingface_hub import hf_hub_download
 from PIL import Image
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, Subset
 from tqdm.auto import tqdm
+
+from . import config
 
 
 def md5sum(path, chunk_size=2**20):
@@ -244,4 +246,28 @@ def split_dataset(
             return splits["train"], splits["val"], splits["test"]
     raise RuntimeError(
         "No seed balanced the classes: try a smaller block_size or tolerance"
+    )
+
+
+def load_splits(root=None):
+    """Download the dataset if needed, then return (dataset, train_set, val_set, test_set, paths).
+    root: data folder, default $INDOOR_DATA_ROOT, else ./data (see config.data_config)."""
+    paths = config.data_config(root)
+    download_data_from_hf(
+        config.HUB_REPO_ID,
+        config.DATASET_URL,
+        paths["zip_path"],
+        paths["data_dir"],
+        paths["dataset_root"],
+        config.DATASET_SIZE_BYTES,
+        config.DATASET_MD5,
+    )
+    dataset = IndoorObjectDataset(paths["dataset_root"])
+    train_idx, val_idx, test_idx = split_dataset(dataset)
+    return (
+        dataset,
+        Subset(dataset, train_idx),
+        Subset(dataset, val_idx),
+        Subset(dataset, test_idx),
+        paths,
     )

@@ -32,7 +32,7 @@ FINE_TUNED_RUNS = {
 
 def data_config(root=None):
     """Every path the package uses, under `root`. Default: $INDOOR_DATA_ROOT, else ./data. On Colab pass /content/data."""
-    root = Path(root or os.environ.get("INDOOR_DATA_ROOT", "data"))
+    root = Path(root or os.environ.get("INDOOR_DATA_ROOT", "data")).resolve()  # absolute: the YOLO adapter symlinks images
     return {
         "data_dir": root,
         "zip_path": root / "indoor_object_detection.zip",
