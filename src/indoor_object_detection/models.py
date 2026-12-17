@@ -10,7 +10,10 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 PRETRAINED_WEIGHTS = {
     "yolov11n": "yolo11n.pt",  # Ultralytics: downloaded by name from its GitHub releases
     "yolov11s": "yolo11s.pt",
-    "fasterrcnn": (detection.fasterrcnn_resnet50_fpn_v2, detection.FasterRCNN_ResNet50_FPN_V2_Weights.DEFAULT),  # torchvision: builder, weights
+    "fasterrcnn": (
+        detection.fasterrcnn_resnet50_fpn_v2,
+        detection.FasterRCNN_ResNet50_FPN_V2_Weights.DEFAULT,
+    ),  # torchvision: builder, weights
 }
 
 
@@ -25,8 +28,7 @@ class Detector(ABC):
     class_names = {}
 
     @abstractmethod
-    def predict(self, images, threshold):
-        ...
+    def predict(self, images, threshold): ...
 
 
 class YoloDetector(Detector):
@@ -44,11 +46,21 @@ class YoloDetector(Detector):
         self.class_names = self.model.names
 
     def predict(self, images, threshold):
-        results = self.model.predict([to_pil_image(image) for image in images], conf=threshold, device=self.device, verbose=False)
+        results = self.model.predict(
+            [to_pil_image(image) for image in images],
+            conf=threshold,
+            device=self.device,
+            verbose=False,
+        )
 
-        return [{"boxes": r.boxes.xyxy.cpu(),
-                 "scores": r.boxes.conf.cpu(),
-                 "labels": r.boxes.cls.long().cpu()} for r in results]
+        return [
+            {
+                "boxes": r.boxes.xyxy.cpu(),
+                "scores": r.boxes.conf.cpu(),
+                "labels": r.boxes.cls.long().cpu(),
+            }
+            for r in results
+        ]
 
 
 class FasterRCNNDetector(Detector):
@@ -67,8 +79,12 @@ class FasterRCNNDetector(Detector):
             self.class_names = dict(enumerate(coco_weights.meta["categories"]))
         else:
             in_features = self.model.roi_heads.box_predictor.cls_score.in_features
-            self.model.roi_heads.box_predictor = FastRCNNPredictor(in_features, len(classes) + 1)  # +1: background
-            self.class_names = {}  # torchvision keeps label 0 for "background", so our classes start at 1
+            self.model.roi_heads.box_predictor = FastRCNNPredictor(
+                in_features, len(classes) + 1
+            )  # +1: background
+            self.class_names = (
+                {}
+            )  # torchvision keeps label 0 for "background", so our classes start at 1
             for i, name in enumerate(classes):
                 self.class_names[i + 1] = name
         if weights is not None:
@@ -79,4 +95,10 @@ class FasterRCNNDetector(Detector):
         self.model.eval()  # training scores the model between epochs, so switch to eval mode every time
         with torch.no_grad():
             outputs = self.model([image.to(self.device) for image in images])
-        return [{k: out[k][out["scores"] >= threshold].cpu() for k in ("boxes", "scores", "labels")} for out in outputs]
+        return [
+            {
+                k: out[k][out["scores"] >= threshold].cpu()
+                for k in ("boxes", "scores", "labels")
+            }
+            for out in outputs
+        ]
