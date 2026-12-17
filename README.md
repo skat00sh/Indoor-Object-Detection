@@ -2,7 +2,7 @@
 
 Fine-tuned YOLO11 and Faster R-CNN detectors for the [TUT Indoor Object Detection dataset](https://zenodo.org/records/2654485): chair, clock, exit sign, fire extinguisher, printer, screen and trash bin.
 
-The analysis lives in `object_detection.ipynb`. The `indoor_object_detection` package holds the same code as importable modules, so it can be run without the notebook.
+The analysis lives in [`notebooks/object_detection.ipynb`](notebooks/object_detection.ipynb), with an HTML snapshot including all outputs in [`notebooks/object_detection.html`](notebooks/object_detection.html). The `indoor_object_detection` package holds the same code as importable modules, so it can be run without the notebook.
 
 ## Results
 
