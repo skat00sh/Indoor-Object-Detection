@@ -1,4 +1,3 @@
-"""Paths, seed and Hub runs. Standard library only, so it imports without torch."""
 import os
 from pathlib import Path
 
