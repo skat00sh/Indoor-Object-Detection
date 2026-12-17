@@ -1,13 +1,9 @@
 from abc import ABC, abstractmethod
 
 import torch
-from huggingface_hub import hf_hub_download
 from torchvision.models import detection
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 from torchvision.transforms.functional import to_pil_image
-
-from . import config
-from .data import md5sum
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -84,12 +80,3 @@ class FasterRCNNDetector(Detector):
         with torch.no_grad():
             outputs = self.model([image.to(self.device) for image in images])
         return [{k: out[k][out["scores"] >= threshold].cpu() for k in ("boxes", "scores", "labels")} for out in outputs]
-
-
-def fetch_weights(name):
-    """Download the fine-tuned weights `name` (a key of config.FINE_TUNED_RUNS) from the Hub and check their MD5."""
-    run = config.FINE_TUNED_RUNS[name]
-    path = hf_hub_download(config.HUB_REPO_ID, f"{run['run']}/model.pt")
-    if md5sum(path) != run["md5"]:
-        raise RuntimeError(f"{path} is not the model in FINE_TUNED_RUNS: its MD5 differs")
-    return path
