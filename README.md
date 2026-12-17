@@ -34,6 +34,7 @@ Data, checkpoints and Hub downloads go under `INDOOR_DATA_ROOT`, default `./data
 uv run scripts/download.py                              # download and verify the dataset, print the split
 uv run scripts/evaluate.py fasterrcnn_ft --split test   # score a fine-tuned model from the Hub
 uv run scripts/train.py yolov11n --epochs 10            # fine-tune from COCO weights, print val and test AP
+uv run scripts/visualize.py fasterrcnn_ft               # save example, good/bad and per-class plots to <data root>/plots
 ```
 
 Every script takes `--data-root` and `--help`. `evaluate.py` takes any model in the results table. `train.py` takes `yolov11n`, `yolov11s` or `fasterrcnn`, and `--push` uploads the best weights and a `config.json` with the settings, split and scores to the Hub; it needs a write token in `HF_TOKEN`.
@@ -48,6 +49,7 @@ The scripts are thin wrappers around the package, which can also be imported dir
 | `evaluate` | inference, per-class AP, result tables |
 | `train` | `YoloAdapter`, `FasterRCNNAdapter` |
 | `hub` | `fetch_weights`, `push_run` |
+| `viz` | box drawing, examples per class, good and bad predictions, one class's predictions |
 
 ### The split must not change
 
@@ -75,7 +77,6 @@ Verified on a Colab L4: the split reproduces the notebook's exactly, `scripts/ev
 - **Tests.** A regression test that the split stays at seed 68 with the same image lists, and an AP test on a tiny fixture.
 - **Full training check.** Only one-epoch smoke runs were done after the port. Re-train for 10 epochs and compare with the Hub scores. `push_run` has not been exercised.
 - **Other GPU targets.** A Modal app for scripted runs with the HF token from Modal secrets, and generic SSH targets in the `Makefile`.
-- **Plots.** Port the notebook's visualisation helpers (samples per class, good and bad predictions) into a `viz` module.
 - **Configuration and logging.** Dataclasses instead of dicts, `logging` instead of `print`.
 - **Prediction.** A function to run a model on an image or a folder.
 - **Thin the notebook** to import the package instead of defining everything itself.
